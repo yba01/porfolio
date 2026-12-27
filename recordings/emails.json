@@ -1,0 +1,175 @@
+{
+  "source": "mock",
+  "scenario": "emails",
+  "problem": "Nous recevons 200 e-mails clients par jour et on les trie à la main.",
+  "input": "Objet : Commande 48213, deuxième relance\n\nBonjour,\n\nJ'ai reçu ma cafetière mardi avec la verseuse fendue. J'ai déjà écrit la semaine dernière, sans réponse.\nJe reçois du monde samedi et j'en ai vraiment besoin. Pouvez-vous m'en renvoyer une, ou me rembourser les 89,90 € ?\n\nMerci,\nClaire Morel",
+  "recordedAt": null,
+  "events": [
+    {
+      "t": 0,
+      "type": "design.start"
+    },
+    {
+      "t": 6000,
+      "type": "design.done",
+      "workflow": {
+        "nodes": [
+          {
+            "id": "n1",
+            "kind": "read",
+            "title": "Lire l'e-mail",
+            "after": []
+          },
+          {
+            "id": "n2",
+            "kind": "classify",
+            "title": "Trier la demande",
+            "after": [
+              "n1"
+            ],
+            "categories": [
+              "Produit abîmé",
+              "Retard",
+              "Question",
+              "Autre"
+            ]
+          },
+          {
+            "id": "n3",
+            "kind": "extract",
+            "title": "Relever les faits",
+            "after": [
+              "n1"
+            ],
+            "fields": [
+              {
+                "key": "commande",
+                "label": "Commande",
+                "type": "text"
+              },
+              {
+                "key": "montant",
+                "label": "Montant (€)",
+                "type": "number"
+              },
+              {
+                "key": "echeance",
+                "label": "Échéance",
+                "type": "text"
+              }
+            ]
+          },
+          {
+            "id": "n4",
+            "kind": "draft",
+            "title": "Préparer la réponse",
+            "after": [
+              "n2",
+              "n3"
+            ],
+            "instruction": "Répondre au client"
+          },
+          {
+            "id": "n5",
+            "kind": "human",
+            "title": "Relire et envoyer",
+            "after": [
+              "n4"
+            ],
+            "question": "Envoyer cette réponse à la cliente ?"
+          }
+        ]
+      },
+      "attempts": 1,
+      "usage": {
+        "model": "mock",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "costUsd": 0
+      }
+    },
+    {
+      "t": 6000,
+      "type": "node.start",
+      "id": "n1"
+    },
+    {
+      "t": 6900,
+      "type": "node.done",
+      "id": "n1",
+      "output": {
+        "kind": "read",
+        "words": 48,
+        "lines": 6
+      },
+      "usage": null
+    },
+    {
+      "t": 6900,
+      "type": "node.start",
+      "id": "n2"
+    },
+    {
+      "t": 6900,
+      "type": "node.start",
+      "id": "n3"
+    },
+    {
+      "t": 9400,
+      "type": "node.done",
+      "id": "n2",
+      "output": {
+        "kind": "classify",
+        "category": "Produit abîmé",
+        "reason": "La verseuse est arrivée fendue."
+      },
+      "usage": null
+    },
+    {
+      "t": 10100,
+      "type": "node.done",
+      "id": "n3",
+      "output": {
+        "kind": "extract",
+        "fields": [
+          {
+            "key": "commande",
+            "label": "Commande",
+            "value": "48213"
+          },
+          {
+            "key": "montant",
+            "label": "Montant (€)",
+            "value": 89.9
+          },
+          {
+            "key": "echeance",
+            "label": "Échéance",
+            "value": "samedi"
+          }
+        ]
+      },
+      "usage": null
+    },
+    {
+      "t": 10100,
+      "type": "node.start",
+      "id": "n4"
+    },
+    {
+      "t": 14600,
+      "type": "node.done",
+      "id": "n4",
+      "output": {
+        "kind": "draft",
+        "text": "Bonjour Claire,\n\nNous sommes désolés pour la verseuse fendue de votre commande 48213, et pour notre absence de réponse la semaine dernière.\n\nNous avons bien noté que vous en avez besoin pour samedi. Un conseiller vérifie si un renvoi est possible d'ici là. Sinon, nous étudierons le remboursement des 89,90 €.\n\nLe service client"
+      },
+      "usage": null
+    },
+    {
+      "t": 14600,
+      "type": "human.wait",
+      "id": "n5"
+    }
+  ]
+}
